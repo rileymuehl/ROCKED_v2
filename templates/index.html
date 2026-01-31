@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROCKED v2.0 - Penetration Testing Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background-animation">
+        <div class="grid"></div>
+        <div class="glow"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="rocket-icon">🚀</div>
+                <h1>ROCKED</h1>
+                <span class="version">v2.0</span>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-tab="sqli">
+                    <i class="fas fa-syringe"></i>
+                    <span>SQLi Scanner</span>
+                </li>
+                <li class="nav-item" data-tab="enum">
+                    <i class="fas fa-search"></i>
+                    <span>Enumeration</span>
+                </li>
+                <li class="nav-item" data-tab="fingerprint">
+                    <i class="fas fa-fingerprint"></i>
+                    <span>Fingerprint</span>
+                </li>
+                <li class="nav-item" data-tab="vuln">
+                    <i class="fas fa-bug"></i>
+                    <span>Vuln Lookup</span>
+                </li>
+                <li class="nav-divider"></li>
+                <li class="nav-item" data-tab="request">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Request Builder</span>
+                </li>
+                <li class="nav-item" data-tab="payload">
+                    <i class="fas fa-code"></i>
+                    <span>Payload Toolkit</span>
+                </li>
+                <li class="nav-item" data-tab="hash">
+                    <i class="fas fa-hashtag"></i>
+                    <span>Hash Tools</span>
+                </li>
+                <li class="nav-item" data-tab="jwt">
+                    <i class="fas fa-key"></i>
+                    <span>JWT Analyzer</span>
+                </li>
+                <li class="nav-divider"></li>
+                <li class="nav-item" data-tab="cheatsheet">
+                    <i class="fas fa-book"></i>
+                    <span>Cheatsheets</span>
+                </li>
+                <li class="nav-item" data-tab="workspace">
+                    <i class="fas fa-folder"></i>
+                    <span>Workspace</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="exportReport" class="btn-export">
+                    <i class="fas fa-file-export"></i> Export Report
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="target-input">
+                    <i class="fas fa-crosshairs"></i>
+                    <input type="text" id="globalTarget" placeholder="Enter target URL or IP...">
+                    <button id="addTarget" class="btn-add">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Ready</span>
+                </div>
+            </header>
+
+            <!-- Tab Contents -->
+            <div class="tab-contents">
+                <!-- Dashboard -->
+                <div class="tab-content active" id="tab-dashboard">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card rocket-display">
+                            <canvas id="rocketCanvas"></canvas>
+                            <div class="rocket-title">
+                                <h2>R O C K E D</h2>
+                                <p>Reconnaissance & Offensive Cybersecurity Kit</p>
+                                <p class="subtitle">for Enumeration & Detection</p>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card stats">
+                            <h3><i class="fas fa-chart-bar"></i> Session Stats</h3>
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <span class="stat-value" id="targetsCount">0</span>
+                                    <span class="stat-label">Targets</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" id="scansCount">0</span>
+                                    <span class="stat-label">Scans</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" id="findingsCount">0</span>
+                                    <span class="stat-label">Findings</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" id="vulnsCount">0</span>
+                                    <span class="stat-label">Vulns</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card quick-actions">
+                            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                            <div class="action-buttons">
+                                <button class="action-btn" onclick="quickScan('full')">
+                                    <i class="fas fa-rocket"></i>
+                                    Full Scan
+                                </button>
+                                <button class="action-btn" onclick="quickScan('web')">
+                                    <i class="fas fa-globe"></i>
+                                    Web Scan
+                                </button>
+                                <button class="action-btn" onclick="quickScan('vuln')">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Vuln Check
+                                </button>
+                                <button class="action-btn" onclick="switchTab('cheatsheet')">
+                                    <i class="fas fa-book"></i>
+                                    Cheatsheets
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card targets-list">
+                            <h3><i class="fas fa-crosshairs"></i> Active Targets</h3>
+                            <ul id="targetsList">
+                                <li class="empty-state">No targets added yet</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SQLi Scanner -->
+                <div class="tab-content" id="tab-sqli">
+                    <div class="panel-grid">
+                        <div class="control-panel">
+                            <h2><i class="fas fa-syringe"></i> SQL Injection Scanner</h2>
+
+                            <div class="form-group">
+                                <label>Target URL</label>
+                                <input type="text" id="sqliUrl" placeholder="https://target.com/page?id=1">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Detection Methods</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="sqliError" checked>
+                                        <span>Error-based</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="sqliBoolean" checked>
+                                        <span>Boolean-based</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="sqliTime">
+                                        <span>Time-based</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="sqliUnion">
+                                        <span>UNION-based</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Database Hint</label>
+                                <select id="sqliDbType">
+                                    <option value="auto">Auto-detect</option>
+                                    <option value="mysql">MySQL</option>
+                                    <option value="mssql">MSSQL</option>
+                                    <option value="postgresql">PostgreSQL</option>
+                                    <option value="oracle">Oracle</option>
+                                    <option value="sqlite">SQLite</option>
+                                </select>
+                            </div>
+
+                            <div class="button-group">
+                                <button class="btn-primary" onclick="startSqliScan()">
+                                    <i class="fas fa-play"></i> Start Scan
+                                </button>
+                                <button class="btn-secondary" onclick="stopScan()">
+                                    <i class="fas fa-stop"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span>Output</span>
+                                <button onclick="clearOutput('sqli')" class="btn-clear">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="terminal" id="sqliOutput"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enumeration -->
+                <div class="tab-content" id="tab-enum">
+                    <div class="panel-grid">
+                        <div class="control-panel">
+                            <h2><i class="fas fa-search"></i> Enumeration</h2>
+
+                            <div class="form-group">
+                                <label>Target</label>
+                                <input type="text" id="enumTarget" placeholder="https://target.com or 10.10.10.x">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Scan Options</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="enumDirs" checked>
+                                        <span>Directory Enumeration</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="enumPorts">
+                                        <span>Port Scan</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="enumSubs">
+                                        <span>Subdomain Enum</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="enumHeaders" checked>
+                                        <span>Header Analysis</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="enumRobots" checked>
+                                        <span>Robots/Sitemap</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Threads: <span id="threadValue">10</span></label>
+                                <input type="range" id="enumThreads" min="1" max="50" value="10"
+                                       oninput="document.getElementById('threadValue').textContent=this.value">
+                            </div>
+
+                            <div class="button-group">
+                                <button class="btn-primary" onclick="startEnumScan()">
+                                    <i class="fas fa-play"></i> Start Enum
+                                </button>
+                                <button class="btn-secondary" onclick="stopScan()">
+                                    <i class="fas fa-stop"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span>Output</span>
+                                <button onclick="clearOutput('enum')" class="btn-clear">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="terminal" id="enumOutput"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fingerprint -->
+                <div class="tab-content" id="tab-fingerprint">
+                    <div class="panel-grid">
+                        <div class="control-panel">
+                            <h2><i class="fas fa-fingerprint"></i> Web Fingerprinting</h2>
+
+                            <div class="form-group">
+                                <label>Target URL</label>
+                                <input type="text" id="fpUrl" placeholder="https://target.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Detection Options</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="fpCms" checked>
+                                        <span>CMS Detection</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="fpFramework" checked>
+                                        <span>Framework Detection</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="fpServer" checked>
+                                        <span>Server Detection</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="fpWaf" checked>
+                                        <span>WAF Detection</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="fpOs" checked>
+                                        <span>OS Detection</span>
+                                    </label>
+                                    <label class="checkbox">
+                                        <input type="checkbox" id="fpJs">
+                                        <span>JS Libraries</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="button-group">
+                                <button class="btn-primary" onclick="startFingerprintScan()">
+                                    <i class="fas fa-play"></i> Fingerprint
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span>Output</span>
+                                <button onclick="clearOutput('fp')" class="btn-clear">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="terminal" id="fpOutput"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vuln Lookup -->
+                <div class="tab-content" id="tab-vuln">
+                    <div class="panel-grid">
+                        <div class="control-panel">
+                            <h2><i class="fas fa-bug"></i> Vulnerability Lookup</h2>
+
+                            <div class="form-group">
+                                <label>Search Query</label>
+                                <input type="text" id="vulnQuery" placeholder="e.g., Apache 2.4.49 or CVE-2021-44228">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Search Type</label>
+                                <div class="radio-group">
+                                    <label class="radio">
+                                        <input type="radio" name="vulnType" value="product" checked>
+                                        <span>Product</span>
+                                    </label>
+                                    <label class="radio">
+                                        <input type="radio" name="vulnType" value="cve">
+                                        <span>CVE ID</span>
+                                    </label>
+                                    <label class="radio">
+                                        <input type="radio" name="vulnType" value="keyword">
+                                        <span>Keyword</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="button-group">
+                                <button class="btn-primary" onclick="searchVuln()">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+
+                            <div class="quick-links">
+                                <h4>Quick Links</h4>
+                                <a href="https://exploit-db.com" target="_blank"><i class="fas fa-external-link-alt"></i> Exploit-DB</a>
+                                <a href="https://nvd.nist.gov" target="_blank"><i class="fas fa-external-link-alt"></i> NVD</a>
+                                <a href="https://cvedetails.com" target="_blank"><i class="fas fa-external-link-alt"></i> CVE Details</a>
+                            </div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span>Output</span>
+                                <button onclick="clearOutput('vuln')" class="btn-clear">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="terminal" id="vulnOutput"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Builder -->
+                <div class="tab-content" id="tab-request">
+                    <div class="panel-grid request-builder">
+                        <div class="control-panel">
+                            <h2><i class="fas fa-paper-plane"></i> Request Builder</h2>
+
+                            <div class="form-group inline">
+                                <select id="reqMethod">
+                                    <option value="GET">GET</option>
+                                    <option value="POST">POST</option>
+                                    <option value="PUT">PUT</option>
+                                    <option value="DELETE">DELETE</option>
+                                    <option value="PATCH">PATCH</option>
+                                    <option value="HEAD">HEAD</option>
+                                    <option value="OPTIONS">OPTIONS</option>
+                                </select>
+                                <input type="text" id="reqUrl" placeholder="https://target.com/api/endpoint">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Headers (JSON)</label>
+                                <textarea id="reqHeaders" placeholder='{"Content-Type": "application/json"}'></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Body</label>
+                                <textarea id="reqBody" placeholder="Request body..."></textarea>
+                            </div>
+
+                            <div class="form-group inline-checks">
+                                <label class="checkbox">
+                                    <input type="checkbox" id="reqRedirects" checked>
+                                    <span>Follow Redirects</span>
+                                </label>
+                                <label class="checkbox">
+                                    <input type="checkbox" id="reqVerifySSL">
+                                    <span>Verify SSL</span>
+                                </label>
+                            </div>
+
+                            <div class="button-group">
+                                <button class="btn-primary" onclick="sendRequest()">
+                                    <i class="fas fa-paper-plane"></i> Send
+                                </button>
+                                <button class="btn-secondary" onclick="clearRequest()">
+                                    <i class="fas fa-redo"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span>Response</span>
+                                <div class="response-meta" id="responseMeta"></div>
+                            </div>
+                            <div class="response-tabs">
+                                <button class="resp-tab active" data-target="respBody">Body</button>
+                                <button class="resp-tab" data-target="respHeaders">Headers</button>
+                            </div>
+                            <div class="terminal" id="respBody"></div>
+                            <div class="terminal hidden" id="respHeaders"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payload Toolkit -->
+                <div class="tab-content" id="tab-payload">
+                    <div class="toolkit-grid">
+                        <div class="toolkit-card">
+                            <h3><i class="fas fa-exchange-alt"></i> Encoder/Decoder</h3>
+                            <div class="form-group">
+                                <textarea id="payloadInput" placeholder="Enter text to encode/decode..."></textarea>
+                            </div>
+                            <div class="encoding-buttons">
+                                <select id="encodingType">
+                                    <option value="url">URL Encode</option>
+                                    <option value="base64">Base64</option>
+                                    <option value="hex">Hex</option>
+                                    <option value="html">HTML Entities</option>
+                                    <option value="unicode">Unicode</option>
+                                    <option value="binary">Binary</option>
+                                </select>
+                                <button class="btn-primary" onclick="encodePayload()">Encode</button>
+                                <button class="btn-secondary" onclick="decodePayload()">Decode</button>
+                            </div>
+                            <div class="form-group">
+                                <textarea id="payloadOutput" placeholder="Output..." readonly></textarea>
+                            </div>
+                            <button class="btn-copy" onclick="copyOutput('payloadOutput')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+
+                        <div class="toolkit-card">
+                            <h3><i class="fas fa-list"></i> Payload Generator</h3>
+                            <div class="form-group">
+                                <label>Attack Type</label>
+                                <select id="attackType">
+                                    <option value="sqli">SQL Injection</option>
+                                    <option value="xss">XSS</option>
+                                    <option value="lfi">LFI/Path Traversal</option>
+                                    <option value="ssti">SSTI</option>
+                                    <option value="xxe">XXE</option>
+                                </select>
+                            </div>
+                            <button class="btn-primary" onclick="generatePayloads()">Generate</button>
+                            <div class="payload-list" id="generatedPayloads"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hash Tools -->
+                <div class="tab-content" id="tab-hash">
+                    <div class="toolkit-grid">
+                        <div class="toolkit-card">
+                            <h3><i class="fas fa-question-circle"></i> Hash Identifier</h3>
+                            <div class="form-group">
+                                <input type="text" id="hashInput" placeholder="Enter hash to identify...">
+                            </div>
+                            <button class="btn-primary" onclick="identifyHash()">Identify</button>
+                            <div class="hash-results" id="hashResults"></div>
+                        </div>
+
+                        <div class="toolkit-card">
+                            <h3><i class="fas fa-cog"></i> Hash Generator</h3>
+                            <div class="form-group">
+                                <input type="text" id="hashGenInput" placeholder="Enter text to hash...">
+                            </div>
+                            <div class="form-group">
+                                <select id="hashAlgorithm">
+                                    <option value="md5">MD5</option>
+                                    <option value="sha1">SHA1</option>
+                                    <option value="sha256">SHA256</option>
+                                    <option value="sha512">SHA512</option>
+                                    <option value="ntlm">NTLM</option>
+                                </select>
+                            </div>
+                            <button class="btn-primary" onclick="generateHash()">Generate</button>
+                            <div class="form-group">
+                                <input type="text" id="hashGenOutput" readonly placeholder="Generated hash...">
+                            </div>
+                            <button class="btn-copy" onclick="copyOutput('hashGenOutput')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JWT Analyzer -->
+                <div class="tab-content" id="tab-jwt">
+                    <div class="jwt-grid">
+                        <div class="jwt-input-panel">
+                            <h3><i class="fas fa-key"></i> JWT Token</h3>
+                            <textarea id="jwtInput" placeholder="Paste JWT token here..."></textarea>
+                            <div class="button-group">
+                                <button class="btn-primary" onclick="decodeJwt()">
+                                    <i class="fas fa-unlock"></i> Decode
+                                </button>
+                                <button class="btn-secondary" onclick="analyzeJwt()">
+                                    <i class="fas fa-search"></i> Analyze
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="jwt-output-panel">
+                            <div class="jwt-section">
+                                <h4>Header</h4>
+                                <pre id="jwtHeader"></pre>
+                            </div>
+                            <div class="jwt-section">
+                                <h4>Payload</h4>
+                                <pre id="jwtPayload"></pre>
+                            </div>
+                            <div class="jwt-section">
+                                <h4>Analysis</h4>
+                                <div id="jwtAnalysis"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cheatsheets -->
+                <div class="tab-content" id="tab-cheatsheet">
+                    <div class="cheatsheet-container">
+                        <div class="cheatsheet-nav">
+                            <button class="cheat-tab active" data-cheat="sqli">SQL Injection</button>
+                            <button class="cheat-tab" data-cheat="xss">XSS</button>
+                            <button class="cheat-tab" data-cheat="lfi">LFI/RFI</button>
+                            <button class="cheat-tab" data-cheat="commands">Commands</button>
+                            <button class="cheat-tab" data-cheat="privesc">PrivEsc</button>
+                        </div>
+                        <div class="cheatsheet-content" id="cheatsheetContent">
+                            <p class="loading">Select a category...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workspace -->
+                <div class="tab-content" id="tab-workspace">
+                    <div class="workspace-grid">
+                        <div class="workspace-panel">
+                            <h3><i class="fas fa-crosshairs"></i> Targets</h3>
+                            <ul class="workspace-targets" id="workspaceTargets"></ul>
+                        </div>
+                        <div class="workspace-panel">
+                            <h3><i class="fas fa-flag"></i> Findings</h3>
+                            <div class="findings-list" id="workspaceFindings"></div>
+                        </div>
+                        <div class="workspace-panel full-width">
+                            <h3><i class="fas fa-sticky-note"></i> Notes</h3>
+                            <textarea id="workspaceNotes" placeholder="Add your notes here..."></textarea>
+                            <button class="btn-primary" onclick="saveNotes()">Save Notes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Terminal -->
+            <div class="global-terminal" id="globalTerminal">
+                <div class="terminal-header">
+                    <span><i class="fas fa-terminal"></i> Live Output</span>
+                    <div class="terminal-controls">
+                        <button onclick="clearGlobalTerminal()"><i class="fas fa-trash"></i></button>
+                        <button onclick="toggleTerminal()"><i class="fas fa-chevron-down"></i></button>
+                    </div>
+                </div>
+                <div class="terminal-body" id="terminalBody"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/rocket.js') }}"></script>
+</body>
+</html>

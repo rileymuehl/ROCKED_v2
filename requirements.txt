@@ -1,0 +1,22 @@
+# ROCKED v2.0 - Requirements
+# Tested on Kali Linux 2024+
+
+# Core Flask framework
+Flask>=2.3.0
+flask-socketio>=5.3.0
+
+# WebSocket support
+python-socketio>=5.8.0
+python-engineio>=4.5.0
+
+# HTTP requests
+requests>=2.31.0
+
+# Async support for SocketIO
+eventlet>=0.33.0
+# OR use gevent (uncomment below if eventlet has issues)
+# gevent>=23.0.0
+# gevent-websocket>=0.10.1
+
+# Optional but recommended
+urllib3>=2.0.0
